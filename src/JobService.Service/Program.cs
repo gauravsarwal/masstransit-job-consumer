@@ -43,7 +43,9 @@ builder.Services.AddOptions<SqlTransportOptions>()
     .Configure(options =>
     {
         options.ConnectionString = connectionString;
+      
     });
+
 
 builder.Services.AddPostgresMigrationHostedService();
 
@@ -51,12 +53,13 @@ builder.Services.AddMassTransit(x =>
 {
     x.AddSqlMessageScheduler();
 
-    x.AddConsumer<ConvertVideoJobConsumer, ConvertVideoJobConsumerDefinition>()
-        .Endpoint(e => e.Name = "convert-job-queue");
+    //x.AddConsumer<ConvertVideoJobConsumer, ConvertVideoJobConsumerDefinition>()
+    //    .Endpoint(e => e.Name = "convert-job-queue");
 
-    x.AddConsumer<TrackVideoConvertedConsumer>();
+    //   x.AddConsumer<TrackVideoConvertedConsumer>();
 
-    x.AddConsumer<MaintenanceConsumer>();
+    x.AddConsumer<MaintenanceConsumer, MaintenanceConsumerDefinition>();
+    x.AddConsumer<MaintenanceFaultConsumer>();
 
     x.SetJobConsumerOptions();
 
@@ -81,7 +84,7 @@ builder.Services.AddOptions<MassTransitHostOptions>()
 builder.Services.AddOptions<HostOptions>()
     .Configure(options => options.ShutdownTimeout = TimeSpan.FromMinutes(1));
 
-builder.Services.AddHostedService<RecurringJobConfigurationService>();
+//builder.Services.AddHostedService<RecurringJobConfigurationService>();
 
 var app = builder.Build();
 

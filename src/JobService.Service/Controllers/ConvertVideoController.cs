@@ -23,6 +23,66 @@ public class ConvertVideoController :
         _logger = logger;
     }
 
+    [HttpPost("{name}/{frequency}")]
+    public async Task<IActionResult> SubmitRecurringJob(string name, int frequency, [FromServices] IPublishEndpoint publishEndpoint)
+    {
+        _logger.LogInformation("Sending job: {Name}", name);
+
+        Guid jobId;
+        // Use AddOrUpdateRecurringJob extension method on IPublishEndpoint, not IRequestClient
+        if (frequency == 1)
+        {
+            jobId = await publishEndpoint.AddOrUpdateRecurringJob<PerformRegularlyScheduledMaintenance>(
+               "MaintenanceConsumer_" + NewId.Next().ToString(),
+               new PerformRegularlyScheduledMaintenance(),
+               x => x.Yearly(1, 10, 0, 0)
+           );
+            return Ok(new
+            {
+                jobId,
+                Path = name
+            });
+        }
+        else if (frequency == 2)
+        {
+            jobId = await publishEndpoint.AddOrUpdateRecurringJob<PerformRegularlyScheduledMaintenance>(
+               "MaintenanceConsumer_" + NewId.Next().ToString(),
+               new PerformRegularlyScheduledMaintenance(),
+               x => x.Monthly(1, 10, 0)
+           );
+        }
+        else if (frequency == 3)
+        {
+            jobId = await publishEndpoint.AddOrUpdateRecurringJob<PerformRegularlyScheduledMaintenance>(
+               "MaintenanceConsumer_" + NewId.Next().ToString(),
+               new PerformRegularlyScheduledMaintenance(),
+               x => x.Weekly(DayOfWeek.Monday, 10, 0)
+           );
+        }
+        else if (frequency == 4)
+        {
+            jobId = await publishEndpoint.AddOrUpdateRecurringJob<PerformRegularlyScheduledMaintenance>(
+               "MaintenanceConsumer_" + NewId.Next().ToString(),
+               new PerformRegularlyScheduledMaintenance(),
+               x => x.DailyAt(20, 0)
+           );
+        }
+        else
+        {
+            jobId = await publishEndpoint.AddOrUpdateRecurringJob<PerformRegularlyScheduledMaintenance>(
+                   "MaintenanceConsumer_" + NewId.Next().ToString(),
+                   new PerformRegularlyScheduledMaintenance{ ID = 8 },
+                   x => x.Every(minutes: 2)
+               );
+
+        }
+        return Ok(new
+        {
+            jobId,
+            Path = name
+        });
+    }
+
     [HttpPost("{path}")]
     public async Task<IActionResult> SubmitJob(string path, [FromServices] IRequestClient<SubmitJob<ConvertVideo>> client)
     {

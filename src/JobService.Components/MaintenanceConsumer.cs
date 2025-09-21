@@ -20,8 +20,18 @@ public class MaintenanceConsumer :
     {
         _logger.LogInformation("Performing regularly scheduled maintenance");
 
-        await Task.Delay(5000);
+        if (context.Job.ID > 1)
+        {
+            // If you need to use the failedJob, use it here. Otherwise, throw as before.
+            throw new CompleteFailureException("No message sent.");
+        }
 
+        await Task.Delay(5000);
         _logger.LogInformation("Maintenance Finished");
     }
+}
+
+public class CompleteFailureException : Exception
+{
+    public CompleteFailureException(string message) : base(message) { }
 }

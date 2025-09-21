@@ -37,6 +37,7 @@ builder.Services.AddOptions<SqlTransportOptions>()
     .Configure(options =>
     {
         options.ConnectionString = connectionString;
+      
     });
 
 builder.Services.AddPostgresMigrationHostedService();
@@ -66,12 +67,13 @@ builder.Services.AddMassTransit(x =>
 {
     x.AddSqlMessageScheduler();
 
-    x.TryAddJobDistributionStrategy<DataCenterJobDistributionStrategy>();
+  //  x.TryAddJobDistributionStrategy<DataCenterJobDistributionStrategy>();
 
     x.AddJobSagaStateMachines(options => options.FinalizeCompleted = true)
         .SetPartitionedReceiveMode()
         .EntityFrameworkRepository(r =>
         {
+            r.ConcurrencyMode = ConcurrencyMode.Optimistic;
             r.ExistingDbContext<JobServiceSagaDbContext>();
             r.UsePostgres();
         });
